@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pista de Cacao</title><style>body{margin:0}*{box-sizing:border-box}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Archivo:wght@400;500;600&family=Chivo+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna para el teléfono — semáforo arriba, línea de 48 h, ventanas secas, consejos */
+:root{
+  --bg:#f3efe8; --surface:#fffdf9; --ink:#2a1d16; --muted:#6f6058; --line:#e2d9cf;
+  --cacao:#6b3a22; --rain:#2f6fa8; --rain-soft:#cfe0ef;
+  --ok:#2f7a3e; --ok-bg:#e1f0e2; --warn:#a86a00; --warn-bg:#fbecc9; --bad:#b3261e; --bad-bg:#f8dcd8;
+  --f-display:"Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --f-body:"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"Chivo Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#18120f; --surface:#221a16; --ink:#f2e9e2; --muted:#b2a197; --line:#3a2e27;
+  --cacao:#d79a72; --rain:#7fb4e3; --rain-soft:#24384b;
+  --ok:#7fcf8b; --ok-bg:#1e3323; --warn:#f0bd5a; --warn-bg:#3a2d12; --bad:#f2897f; --bad-bg:#401f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#18120f; --surface:#221a16; --ink:#f2e9e2; --muted:#b2a197; --line:#3a2e27;
+  --cacao:#d79a72; --rain:#7fb4e3; --rain-soft:#24384b;
+  --ok:#7fcf8b; --ok-bg:#1e3323; --warn:#f0bd5a; --warn-bg:#3a2d12; --bad:#f2897f; --bad-bg:#401f1c; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1;margin:0;color:var(--cacao);letter-spacing:-.01em}
+.place{color:var(--muted);font-size:13px;margin-top:4px}
+.stamp{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:right}
+.signal{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;background:var(--ok-bg);color:var(--ok)}
+.signal.warn{background:var(--warn-bg);color:var(--warn)}
+.signal.bad{background:var(--bad-bg);color:var(--bad)}
+.signal .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;opacity:.85}
+.signal .verdict{font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1;text-wrap:balance}
+.signal .why{color:var(--ink);font-size:15px;max-width:60ch}
+.lights{display:flex;gap:6px;margin-top:6px}
+.lights i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.18}
+.lights i.on{opacity:1}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.fact b{display:block;font-family:var(--f-display);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.fact span{font-size:12px;color:var(--muted)}
+section h2{font-family:var(--f-display);font-weight:600;font-size:18px;margin:0 0 8px}
+.daytabs{display:flex;gap:6px;margin-bottom:8px}
+.daytabs button{font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.daytabs button[aria-pressed="true"]{background:var(--cacao);border-color:var(--cacao);color:var(--bg)}
+.daytabs button:focus-visible,.hour:focus-visible{outline:2px solid var(--rain);outline-offset:2px}
+.timeline{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px 8px}
+.hours{display:flex;gap:4px;min-width:max-content;align-items:flex-end}
+.hour{width:38px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px;padding:4px 0}
+.hour.now{background:var(--rain-soft)}
+.hour .pct{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hour .bar{width:18px;height:90px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.hour .bar em{position:absolute;left:0;right:0;bottom:0;background:var(--rain);border-radius:5px 5px 0 0}
+.hour .mm{font-family:var(--f-mono);font-size:10px;color:var(--rain);height:14px}
+.hour .h{font-family:var(--f-mono);font-size:11px}
+.hour.night .h{color:var(--muted)}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.windows{display:flex;flex-direction:column;gap:8px}
+.win{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.win .t{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.warn{background:var(--warn-bg);color:var(--warn)}
+.tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:62ch}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.act{flex:1 1 150px;font:inherit;font-weight:600;font-size:15px;text-align:center;text-decoration:none;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.act.rain{background:var(--rain);border-color:var(--rain);color:var(--bg)}
+.act:focus-visible{outline:2px solid var(--rain);outline-offset:2px}
+.actmsg{font-size:13px;color:var(--muted);min-height:1em;margin-top:6px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pista de Cacao</h1>
+      <div class="place" id="place">Coronel Carlos Concha Torres, Esmeraldas</div>
+    </div>
+    <div class="stamp" id="stamp">Cargando pronóstico…</div>
+  </header>
+
+  <div id="app">
+    <div class="empty" id="empty">Aquí aparecerá el semáforo de la pista y la lluvia hora por hora en cuanto llegue el pronóstico. Se consulta cada vez que abre la página.</div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const pad=n=>String(n).padStart(2,'0');
+// Hora local de Ecuador continental (UTC-5, sin horario de verano)
+function nowEc(){const d=new Date(Date.now()-5*3600e3);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),min:d.getUTCMinutes()};}
+function key(o){return `${o.y}-${pad(o.m)}-${pad(o.d)}T${pad(o.h)}`;}
+function parse(t){const [dt,hm]=t.split('T');const [y,m,d]=dt.split('-').map(Number);return {y,m,d,h:Number(hm.slice(0,2)),date:dt};}
+function dayName(date){const [y,m,d]=date.split('-').map(Number);return DAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()];}
+function hh(h){return `${pad(h)}:00`;}
+// Precavido: en temporada de lluvias un aguacero local puede caer aunque el % sea medio
+const storm=x=>/tormenta/i.test(x.cielo||'');
+const isRain=x=>x.prob>=60||x.mm>=1||(storm(x)&&x.prob>=45);
+const isRisk=x=>x.prob>=30||x.mm>=0.3||storm(x);
+
+let state={data:null,day:null,rep:null,db:null};
+const raining=()=>state.rep&&state.rep.hasta&&Date.now()<Date.parse(state.rep.hasta);
+
+function verdict(hours,i){
+  if(raining()){
+    const hasta=new Date(state.rep.hasta).toLocaleTimeString('es-EC',{timeZone:'America/Guayaquil',hour:'2-digit',minute:'2-digit'});
+    return {cls:'bad',light:2,word:'Lloviendo en la pista',why:`Usted marcó que está lloviendo. Mantenga el cacao amontonado y tapado. La app vuelve al pronóstico a las ${hasta} o cuando toque "Ya paró".`};
+  }
+  const next=hours.slice(i,i+3), later=hours.slice(i+3,i+6);
+  const firstRain=hours.slice(i).find(isRain);
+  if(next.some(isRain)){
+    const x=next.find(isRain);const p=parse(x.t);
+    return {cls:'bad',light:2,word:'Recoger ya',why:`Se espera ${x.cielo.toLowerCase()} cerca de las ${hh(p.h)} (${x.prob}% de probabilidad, ${x.mm} mm). Recoja o tape el cacao antes de esa hora.`};
+  }
+  if(later.some(isRain)||hours.slice(i,i+6).some(isRisk)){
+    const x=later.find(isRain)||hours.slice(i,i+6).find(isRisk);const p=parse(x.t);
+    return {cls:'warn',light:1,word:'Vigilar',why:`Puede tender, pero tenga plástico y sacos a la mano: hay riesgo de lluvia hacia las ${hh(p.h)} (${x.prob}%).`};
+  }
+  const fr=firstRain?` La próxima lluvia fuerte se espera el ${dayName(parse(firstRain.t).date)} a las ${hh(parse(firstRain.t).h)}.`:'';
+  return {cls:'',light:0,word:'Tender',why:`Las próximas horas se ven secas. Buen momento para tender y voltear el cacao.${fr}`};
+}
+
+function dryWindows(hours,i){
+  const out=[];let run=[];
+  hours.slice(i).forEach(x=>{const p=parse(x.t);const day=p.h>=7&&p.h<=17;
+    if(day&&x.prob<=30&&x.mm<0.3){run.push(x);} else {if(run.length>=3)out.push(run);run=[];}});
+  if(run.length>=3)out.push(run);
+  return out.slice(0,4);
+}
+
+function render(){
+  const data=state.data;if(!data||!data.horas||!data.horas.length)return;
+  const hours=data.horas;
+  const nk=key(nowEc());
+  let i=hours.findIndex(x=>x.t.slice(0,13)===nk);
+  if(i<0)i=hours.findIndex(x=>x.t.slice(0,13)>nk);
+  const stale=i<0;
+  if(i<0)i=hours.length-1;
+  const cur=hours[i];
+  const v=verdict(hours,i);
+  const rest=hours.slice(i);
+  const rain24=hours.slice(i,i+24).reduce((s,x)=>s+(x.mm||0),0);
+  const nextRain=rest.find(isRain);
+  const dates=[...new Set(hours.map(x=>x.t.slice(0,10)))];
+  if(!state.day||!dates.includes(state.day))state.day=cur.t.slice(0,10);
+  const wins=dryWindows(hours,i);
+
+  $('#place').textContent=data.lugar||'Coronel Carlos Concha Torres, Esmeraldas';
+  const up=data.actualizado?new Date(data.actualizado):null;
+  $('#stamp').textContent=up?`Actualizado ${up.toLocaleString('es-EC',{timeZone:'America/Guayaquil',weekday:'short',hour:'2-digit',minute:'2-digit'})}`:'';
+
+  const app=$('#app');app.innerHTML='';
+  const sig=document.createElement('div');sig.className='signal '+v.cls;
+  sig.innerHTML=`<div class="eyebrow">Ahora en la pista</div><div class="verdict"></div><div class="why"></div><div class="lights"><i></i><i></i><i></i></div>`;
+  sig.querySelector('.verdict').textContent=stale?'Pronóstico viejo':v.word;
+  sig.querySelector('.why').textContent=stale?'El pronóstico guardado ya pasó. Espere la próxima actualización antes de decidir.':v.why;
+  sig.querySelectorAll('.lights i')[v.light].classList.add('on');
+  app.appendChild(sig);
+
+  const acts=document.createElement('div');acts.className='acts';
+  const rb=document.createElement('button');rb.type='button';rb.id='btn-lluvia';rb.className='act rain';
+  rb.textContent=raining()?'Ya paró de llover':'Está lloviendo aquí';
+  rb.onclick=()=>report(!raining());
+  const sat=document.createElement('a');sat.className='act';sat.target='_blank';sat.rel='noopener';
+  sat.href='https://www.windy.com/-Satellite-satellite?satellite,0.710,-79.689,9';sat.textContent='Ver nubes en vivo';
+  acts.append(rb,sat);app.appendChild(acts);
+  const msg=document.createElement('div');msg.className='actmsg';msg.id='actmsg';app.appendChild(msg);
+
+  const facts=document.createElement('div');facts.className='facts';facts.style.marginTop='12px';
+  facts.innerHTML=`<div class="fact"><b>${cur.temp}°</b><span>${cur.hum}% humedad</span></div>
+  <div class="fact"><b>${nextRain?hh(parse(nextRain.t).h):'—'}</b><span>${nextRain?('próxima lluvia, '+(nextRain.t.slice(0,10)===cur.t.slice(0,10)?'hoy':dayName(nextRain.t.slice(0,10)))):'sin lluvia fuerte'}</span></div>
+  <div class="fact"><b>${rain24.toFixed(1)}</b><span>mm en 24 h</span></div>`;
+  app.appendChild(facts);
+
+  // Línea de horas
+  const sec=document.createElement('section');sec.style.marginTop='18px';
+  sec.innerHTML='<h2>Lluvia hora por hora</h2><div class="daytabs" role="group" aria-label="Día"></div><div class="timeline"><div class="hours"></div></div><div class="legend">Barra = probabilidad de lluvia. Número azul = milímetros esperados.</div>';
+  const tabs=sec.querySelector('.daytabs');
+  dates.forEach(d=>{const b=document.createElement('button');b.type='button';b.id='day-'+d;
+    b.textContent=d===cur.t.slice(0,10)?'Hoy':dayName(d)[0].toUpperCase()+dayName(d).slice(1);
+    b.setAttribute('aria-pressed',String(d===state.day));b.onclick=()=>{state.day=d;try{localStorage.setItem('dia',d)}catch(e){}render();};tabs.appendChild(b);});
+  const row=sec.querySelector('.hours');
+  hours.filter(x=>x.t.slice(0,10)===state.day).forEach(x=>{const p=parse(x.t);
+    const el=document.createElement('div');el.className='hour'+(x===cur?' now':'')+((p.h<6||p.h>18)?' night':'');
+    el.tabIndex=0;el.title=`${hh(p.h)} · ${x.cielo} · ${x.prob}% · ${x.mm} mm`;
+    el.innerHTML=`<div class="pct">${x.prob}%</div><div class="bar"><em style="height:${Math.max(2,x.prob)}%;opacity:${0.35+Math.min(1,x.mm/3)*0.65}"></em></div><div class="mm">${x.mm>=0.1?x.mm:''}</div><div class="h">${pad(p.h)}</div>`;
+    row.appendChild(el);});
+  app.appendChild(sec);
+  requestAnimationFrame(()=>{const n=row.querySelector('.now');if(n)n.scrollIntoView({inline:'center',block:'nearest'});});
+
+  // Ventanas secas
+  const ws=document.createElement('section');ws.style.marginTop='18px';
+  ws.innerHTML='<h2>Mejores horas para tender</h2><div class="windows"></div>';
+  const wl=ws.querySelector('.windows');
+  if(!wins.length){wl.innerHTML='<div class="win"><span>No se ve un tramo seco de 3 horas o más en el pronóstico. Seque por ratos y tenga el cacao cerca del tendal techado.</span><span class="chip bad">Sin ventana</span></div>';}
+  wins.forEach(w=>{const a=parse(w[0].t),b=parse(w[w.length-1].t);const d=w[0].t.slice(0,10);
+    const el=document.createElement('div');el.className='win';
+    el.innerHTML=`<span><span class="t">${hh(a.h)}–${pad(b.h+1)}:00</span> · ${d===cur.t.slice(0,10)?'hoy':dayName(d)}</span><span class="chip ok">${w.length} h secas</span>`;wl.appendChild(el);});
+  app.appendChild(ws);
+
+  // Consejos
+  const tp=document.createElement('section');tp.style.marginTop='18px';
+  const tips=[];
+  if(v.cls==='bad')tips.push('Amontone el cacao en el centro de la pista y tápelo con plástico; así no se moja y conserva el calor.');
+  if(rest.slice(0,14).some(x=>{const p=parse(x.t);return (p.h>=18||p.h<6)&&isRain(x);}))tips.push('Viene lluvia en la noche: no deje cacao tendido después de las 5 de la tarde.');
+  if(cur.hum>=90)tips.push('Con la humedad sobre 90% el cacao casi no pierde agua aunque no llueva; voltee seguido y no lo tienda grueso.');
+  tips.push('Voltee el grano cada hora cuando haga sol para que seque parejo y no se queme por un solo lado.');
+  tips.push('Si un lote se moja, extiéndalo en capa fina apenas salga el sol para evitar moho.');
+  tp.innerHTML='<h2>Qué hacer</h2><ul class="tips"></ul>';
+  tips.forEach(t=>{const li=document.createElement('li');li.textContent=t;tp.querySelector('ul').appendChild(li);});
+  app.appendChild(tp);
+
+  const note=document.createElement('p');note.className='note';
+  note.textContent=`Pronóstico para la zona de Esmeraldas tomado de ${data.fuente||'tiempo.com'}. Es una estimación: mire también el cielo, sobre todo si se cierra hacia el río.`;
+  app.appendChild(note);
+}
+
+try{state.day=localStorage.getItem('dia')}catch(e){}
+
+function report(on){
+  state.rep={hasta:new Date(Date.now()+(on?2*3600e3:0)).toISOString()};
+  try{localStorage.setItem('reporte',JSON.stringify(state.rep))}catch(e){}
+  render();
+}
+try{state.rep=JSON.parse(localStorage.getItem('reporte'))}catch(e){}
+
+const API='https://api.open-meteo.com/v1/forecast?latitude=0.71&longitude=-79.69&hourly=precipitation_probability,precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&forecast_days=3&timezone=America%2FGuayaquil';
+const cielo=(c,p)=>c>=95?'Tormenta':c>=80?'Aguacero':c>=61?'Lluvia':c>=51?'Llovizna':p>=60?'Lluvia':c>=3?'Nublado':'Despejado';
+
+async function cargar(){
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(!r.ok)throw 0;
+    const h=(await r.json()).hourly;
+    // La lluvia de Open-Meteo corresponde a la hora anterior: se toma la siguiente
+    const horas=h.time.slice(0,-1).map((t,i)=>({t,prob:h.precipitation_probability[i+1],mm:h.precipitation[i+1],
+      temp:Math.round(h.temperature_2m[i]),hum:h.relative_humidity_2m[i],viento:h.wind_speed_10m[i],
+      cielo:cielo(h.weather_code[i+1],h.precipitation_probability[i+1])}));
+    if(horas.some(x=>x.prob==null||x.mm==null))throw 0;
+    state.data={horas,actualizado:new Date().toISOString(),fuente:'Open-Meteo'};
+    render();
+  }catch(e){
+    state.data=null;
+    $('#stamp').textContent='Sin conexión';
+    $('#app').innerHTML='<div class="empty">No se pudo cargar el pronóstico. No decida con esta página: mire el cielo e intente otra vez.</div>';
+  }
+}
+cargar();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar();});
+setInterval(cargar,30*60e3);
+</script>
+</body></html>
